@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>تصوير فيديو</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: #111;
+      color: white;
+      font-family: Arial, sans-serif;
+      text-align: center;
+    }
+
+    .box {
+      width: 90%;
+      max-width: 500px;
+      padding: 35px 20px;
+      background: #1e1e1e;
+      border-radius: 20px;
+      box-shadow: 0 0 30px #000;
+    }
+
+    h1 {
+      margin-bottom: 30px;
+    }
+
+    button {
+      border: none;
+      padding: 16px 35px;
+      border-radius: 12px;
+      font-size: 20px;
+      cursor: pointer;
+      background: #e53935;
+      color: white;
+    }
+
+    button:disabled {
+      background: #555;
+      cursor: not-allowed;
+    }
+
+    #timer {
+      margin-top: 20px;
+      font-size: 18px;
+      color: #aaa;
+    }
+
+    #cameraArea {
+      display: none;
+      margin-top: 25px;
+    }
+
+    video {
+      width: 100%;
+      max-width: 450px;
+      border-radius: 15px;
+      transform: scaleX(-1);
+    }
+
+    #prank {
+      display: none;
+      margin-top: 20px;
+      font-size: 28px;
+      font-weight: bold;
+      color: #ff4444;
+      animation: pop 0.5s ease;
+    }
+
+    @keyframes pop {
+      from {
+        transform: scale(0);
+      }
+      to {
+        transform: scale(1);
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="box">
+
+    <h1>🎥 تصوير فيديو</h1>
+
+    <button id="recordBtn">
+      بدء تصوير الفيديو
+    </button>
+
+    <div id="timer"></div>
+
+    <div id="cameraArea">
+      <video id="video" autoplay playsinline></video>
+
+      <div id="prank">
+        😂 تم الضحك عليك يا تكروني 😂
+      </div>
+    </div>
+
+  </div>
+
+<script>
+
+const button = document.getElementById("recordBtn");
+const timer = document.getElementById("timer");
+const cameraArea = document.getElementById("cameraArea");
+const video = document.getElementById("video");
+const prank = document.getElementById("prank");
+
+let countdown = 15;
+
+button.addEventListener("click", () => {
+
+  button.disabled = true;
+  button.textContent = "جاري بدء الكاميرا...";
+
+  // مؤقت المقلب
+  const interval = setInterval(() => {
+
+    countdown--;
+
+    timer.textContent =
+      "جاري تجهيز التصوير... " + countdown + " ثانية";
+
+    if (countdown <= 0) {
+
+      clearInterval(interval);
+
+      startCamera();
+
+    }
+
+  }, 1000);
+
+});
+
+
+async function startCamera() {
+
+  try {
+
+    const stream = await navigator.mediaDevices.getUserMedia({
+      video: true,
+      audio: false
+    });
+
+    video.srcObject = stream;
+
+    cameraArea.style.display = "block";
+
+    timer.textContent = "📹 الكاميرا تعمل";
+
+    prank.style.display = "block";
+
+    button.style.display = "none";
+
+  } catch (error) {
+
+    timer.textContent =
+      "لم يتم السماح باستخدام الكاميرا.";
+
+    button.disabled = false;
+    button.textContent = "حاول مرة أخرى";
+
+  }
+
+}
+
+</script>
+
+</body>
+</html>
